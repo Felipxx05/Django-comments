@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Signup</h1>
+
+{% if error_user %}{{ error_user }}<br>{% endif %}
+{% if error_passw %}{{ error_passw }}<br>{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>
+        Signup
+    </button>
+</form>
+
+{% endblock %}
