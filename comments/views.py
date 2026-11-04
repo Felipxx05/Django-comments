@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.db import IntegrityError
 
 # Create your views here.
@@ -18,10 +18,17 @@ def signup(request):
                 user = User.objects.create_user(username=request.POST['username'], password=request.POST['password2'])
                 user.save()
                 login(request, user)
-                return redirect('signup')
+                return redirect('comments')
             except IntegrityError:
                 context['error_user'] = "The username already exists"
                 return render(request, 'signup.html', context)
         else:
             context['error_passw'] = "The passwords do not match"
             return render(request, 'signup.html', context)
+
+def signout(request):
+    logout(request)
+    return redirect('index')
+
+def comments(request):
+    return render(request, 'comments.html')
