@@ -1,1 +1,20 @@
-{% extends '' %}
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Topics</h1>
+
+{% for topic in topics %}
+
+<h2>{{ topic.name }}</h2>
+<ul>
+    {% for subtopic in topic.subcategories.all %}
+    <li>
+        <a href="{% url 'comments' topic.id %}">{{ subtopic.name }}</a>
+    </li>
+    {% empty %}
+    <li>No subtopics available.</li>
+    {% endfor %}
+</ul>
+{% endfor %}
+
+{% endblock %}

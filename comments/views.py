@@ -1,10 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth import login, logout, authenticate
 from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
-from .models import Comment, Category
+from .models import Comment, Category, SubCategory
 
 # Create your views here.
 def index(request):
@@ -20,7 +20,7 @@ def signup(request):
                 user = User.objects.create_user(username=request.POST['username'], password=request.POST['password2'])
                 user.save()
                 login(request, user)
-                return redirect('comments')
+                return redirect('topics')
             except IntegrityError:
                 context['error_user'] = "The username already exists"
                 return render(request, 'signup.html', context)
@@ -40,15 +40,22 @@ def signin(request):
         user = authenticate(username=request.POST['username'], password=request.POST['password'])
         if user is not None:
             login(request, user)
-            return redirect('comments')
+            return redirect('topics')
         else:
             context['error'] = "Invalid username or password"
             return render(request, 'login.html', context)
         
 def topics(request):
-    categories = Category.objects.all()
-    context = {'categories':categories}
+    topics = Category.objects.prefetch_related('subcategories').all()
+    context = {'topics': topics}
     return render(request, 'topics.html', context)
 
-def comments(request):
-    return render(request, 'comments.html')
+def subtopics(request):
+    subtopics = SubCategory.objects.all()
+    context = {'subtopics': subtopics}
+    return render(request, 'topics.html', context)
+    
+
+def comments(request, subtopic_id):
+    subtopic = get_object_or_404(SubCategory, pk=subtopic_id)
+    return render(request, 'comments.html', {'subtopic': subtopic})

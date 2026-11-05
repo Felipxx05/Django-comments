@@ -7,6 +7,6 @@ urlpatterns = [
     path('signup/', views.signup, name='signup'),
     path('logout/', views.signout, name='logout'),
     path('login/', views.signin, name='login'),
-    path('comments/', views.comments, name='comments'),
-
+    path('topics/', views.topics, name='topics'),
+    path('comments/<int:subtopic_id>/', views.comments, name='comments'),
 ]
