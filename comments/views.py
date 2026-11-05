@@ -3,6 +3,8 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth import login, logout, authenticate
 from django.db import IntegrityError
+from django.contrib.auth.decorators import login_required
+from .models import Comment, Category
 
 # Create your views here.
 def index(request):
@@ -42,6 +44,11 @@ def signin(request):
         else:
             context['error'] = "Invalid username or password"
             return render(request, 'login.html', context)
+        
+def topics(request):
+    categories = Category.objects.all()
+    context = {'categories':categories}
+    return render(request, 'topics.html', context)
 
 def comments(request):
     return render(request, 'comments.html')
