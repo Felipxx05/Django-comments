@@ -4,19 +4,14 @@ from django.conf import settings
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    
-    parent = models.ForeignKey(
-        'self',
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name='subcategories'
-    )
-
     def __str__(self):
-        if self.parent:
-            return f'{self.parent.name} > {self.name}'
         return self.name
+
+class SubCategory(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    parent = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='subcategories')
+    def __str__(self):
+        return self.name + ' - ' + self.parent.name
 
 class Comment(models.Model):
     text = models.TextField()
@@ -27,7 +22,7 @@ class Comment(models.Model):
         on_delete=models.CASCADE,
         related_name='comments',
     )
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='comments')
+    subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, related_name='comments')
 
     class Meta:
         ordering = ['-created_at']
