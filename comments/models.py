@@ -13,17 +13,24 @@ class SubCategory(models.Model):
     def __str__(self):
         return self.name + ' - ' + self.parent.name
 
+class Forum(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField(max_length=500)
+    subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, related_name='forums')
+    def __str__(self):
+        return self.name
+
 class Comment(models.Model):
     text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_edited = models.BooleanField(default=False)
+    likes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='liked_comments', blank=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='comments',
     )
-    subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, related_name='comments')
-
+    forum = models.ForeignKey(Forum, on_delete=models.CASCADE, related_name='comments')
     class Meta:
         ordering = ['-created_at']
 
