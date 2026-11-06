@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import login, logout, authenticate
 from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
-from .models import Comment, Category, SubCategory
+from .models import Comment, Category, SubCategory, Forum
 
 # Create your views here.
 def index(request):
@@ -55,7 +55,10 @@ def subtopics(request):
     context = {'subtopics': subtopics}
     return render(request, 'topics.html', context)
     
-
-def comments(request, subtopic_id):
+def forums(request, subtopic_id):
     subtopic = get_object_or_404(SubCategory, pk=subtopic_id)
-    return render(request, 'comments.html', {'subtopic': subtopic})
+    return render(request, 'forums.html', {'subtopic': subtopic})
+
+def comments(request, forum_id):
+    forum = get_object_or_404(Forum, pk=forum_id)
+    return render(request, 'comments.html', {'forum':forum})

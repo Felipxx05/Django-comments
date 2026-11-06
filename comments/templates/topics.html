@@ -9,7 +9,7 @@
 <ul>
     {% for subtopic in topic.subcategories.all %}
     <li>
-        <a href="{% url 'comments' topic.id %}">{{ subtopic.name }}</a>
+        <a href="{% url 'forums' subtopic.id %}">{{ subtopic.name }}</a>
     </li>
     {% empty %}
     <li>No subtopics available.</li>
