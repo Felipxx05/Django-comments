@@ -5,3 +5,8 @@ class ForumForm(ModelForm):
     class Meta:
         model = Forum
         fields = ['name', 'description']
+
+class CommentForm(ModelForm):
+    class Meta:
+        model = Comment
+        fields = ['text']

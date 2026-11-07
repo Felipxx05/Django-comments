@@ -8,6 +8,7 @@
 <ul>
     {% for forum in subtopic.forums.all %}
     <li>
+        <p>@{{ forum.user.username }}</p>
         <a href="{% url 'forum_detail' forum.id %}">{{ forum.name }}</a>
         <p>
             {{ forum.description|slice:":40" }}{% if forum.description|length > 40 %}...{% endif %}

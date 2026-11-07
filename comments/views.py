@@ -5,7 +5,7 @@ from django.contrib.auth import login, logout, authenticate
 from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
 from .models import Comment, Category, SubCategory, Forum
-from .forms import ForumForm
+from .forms import ForumForm, CommentForm
 
 # Create your views here.
 def index(request):
@@ -67,6 +67,7 @@ def create_forum(request, subtopic_id):
         if form.is_valid():
             new_forum = form.save(commit=False)
             new_forum.subcategory = subtopic
+            new_forum.user = request.user
             new_forum.save()
             return redirect('forums', subtopic_id=subtopic.id)
     else:
@@ -75,4 +76,16 @@ def create_forum(request, subtopic_id):
 
 def forum_detail(request, forum_id):
     forum = get_object_or_404(Forum, pk=forum_id)
-    return render(request, 'forum_detail.html', {'forum':forum})
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('login')
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            new_comment = form.save(commit=False)
+            new_comment.user = request.user
+            new_comment.forum = forum
+            new_comment.save()
+            return redirect('forum_detail', forum_id=forum.id)
+    else:
+        form = CommentForm()
+    return render(request, 'forum_detail.html', {'forum': forum, 'form': form})

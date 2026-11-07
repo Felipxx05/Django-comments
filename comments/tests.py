@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from .models import Category, Forum, SubCategory
+from .models import Category, Comment, Forum, SubCategory
 
 
 class SigninTests(TestCase):
@@ -51,7 +51,47 @@ class CreateForumTests(TestCase):
 
         forum = Forum.objects.get(name='Discussion')
         self.assertEqual(forum.subcategory, self.subtopic)
+        self.assertEqual(forum.user, self.user)
         self.assertRedirects(
             response,
             reverse('forums', args=[self.subtopic.id]),
         )
+
+
+class ForumDetailTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='commenter',
+            password='test-password',
+        )
+        topic = Category.objects.create(name='Comment topic')
+        subtopic = SubCategory.objects.create(name='Comment subtopic', parent=topic)
+        self.forum = Forum.objects.create(
+            name='Discussion',
+            description='A forum description',
+            subcategory=subtopic,
+            user=self.user,
+        )
+
+    def test_authenticated_user_sees_comment_form(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('forum_detail', args=[self.forum.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '@commenter')
+        self.assertContains(response, 'name="text"')
+
+    def test_comment_submission_saves_user_and_forum(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse('forum_detail', args=[self.forum.id]),
+            {'text': 'A useful comment'},
+        )
+
+        comment = Comment.objects.get()
+        self.assertEqual(comment.text, 'A useful comment')
+        self.assertEqual(comment.user, self.user)
+        self.assertEqual(comment.forum, self.forum)
+        self.assertRedirects(response, reverse('forum_detail', args=[self.forum.id]))
