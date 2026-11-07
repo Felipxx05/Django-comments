@@ -15,15 +15,22 @@ class SubCategory(models.Model):
 
 class Forum(models.Model):
     name = models.CharField(max_length=100)
-    description = models.TextField(max_length=100)
+    description = models.TextField(max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
     is_edited = models.BooleanField(default=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='forums',
+        null=True,
+        blank=True,
+    )
     subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, related_name='forums')
     def __str__(self):
         return self.name
 
 class Comment(models.Model):
-    text = models.TextField()
+    text = models.TextField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
     is_edited = models.BooleanField(default=False)
     likes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='liked_comments', blank=True)
