@@ -2,4 +2,19 @@
 
 {% block content %}
 <h1>Forums</h1>
+
+<a href="{% url 'create_forum' subtopic.id %}">Create forum</a>
+
+<ul>
+    {% for forum in subtopic.forums.all %}
+    <li>
+        <a href="{% url 'forum_detail' forum.id %}">{{ forum.name }}</a>
+        <p>
+            {{ forum.description|slice:":40" }}{% if forum.description|length > 20 %}...{% endif %}
+        </p>
+    </li>
+    {% empty %}
+    <p>No forums available.</p>
+    {% endfor %}
+</ul>
 {% endblock %}

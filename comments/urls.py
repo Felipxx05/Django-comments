@@ -8,6 +8,7 @@ urlpatterns = [
     path('logout/', views.signout, name='logout'),
     path('login/', views.signin, name='login'),
     path('topics/', views.topics, name='topics'),
-    path('comments/<int:subtopic_id>/', views.forums, name='forums'),
-    path('comments/<int:forum_id>/', views.comments, name='comments'),
+    path('forums/<int:subtopic_id>/', views.forums, name='forums'),
+    path('forum/<int:forum_id>/', views.forum_detail, name='forum_detail'),
+    path('forums/<int:subtopic_id>/create/', views.create_forum, name='create_forum'),
 ]

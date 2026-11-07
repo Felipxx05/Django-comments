@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
-from .models import Category, SubCategory
+from django.contrib.auth import get_user_model
+from .models import Category, Forum, SubCategory
 
 
 class SigninTests(TestCase):
@@ -30,3 +31,27 @@ class TopicsTests(TestCase):
         first_topic_html = response.content.decode().split('<h2>First topic</h2>')[1].split('</ul>')[0]
         self.assertIn(first_subtopic.name, first_topic_html)
         self.assertNotIn('Second subtopic', first_topic_html)
+
+
+class CreateForumTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='forum-author',
+            password='test-password',
+        )
+        self.client.force_login(self.user)
+        topic = Category.objects.create(name='Topic')
+        self.subtopic = SubCategory.objects.create(name='Subtopic', parent=topic)
+
+    def test_create_forum_associates_it_with_the_subtopic(self):
+        response = self.client.post(
+            reverse('create_forum', args=[self.subtopic.id]),
+            {'name': 'Discussion', 'description': 'A forum description'},
+        )
+
+        forum = Forum.objects.get(name='Discussion')
+        self.assertEqual(forum.subcategory, self.subtopic)
+        self.assertRedirects(
+            response,
+            reverse('forums', args=[self.subtopic.id]),
+        )
