@@ -15,7 +15,9 @@ class SubCategory(models.Model):
 
 class Forum(models.Model):
     name = models.CharField(max_length=100)
-    description = models.TextField(max_length=500)
+    description = models.TextField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_edited = models.BooleanField(default=False)
     subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, related_name='forums')
     def __str__(self):
         return self.name

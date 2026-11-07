@@ -10,7 +10,7 @@
     <li>
         <a href="{% url 'forum_detail' forum.id %}">{{ forum.name }}</a>
         <p>
-            {{ forum.description|slice:":40" }}{% if forum.description|length > 20 %}...{% endif %}
+            {{ forum.description|slice:":40" }}{% if forum.description|length > 40 %}...{% endif %}
         </p>
     </li>
     {% empty %}
