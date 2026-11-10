@@ -270,3 +270,88 @@ class ForumDetailTests(TestCase):
         self.assertEqual(response.status_code, 404)
         comment.refresh_from_db()
         self.assertEqual(comment.text, 'Original comment')
+
+    def test_comment_author_sees_delete_button(self):
+        comment = Comment.objects.create(
+            text='My comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('forum_detail', args=[self.forum.id]))
+
+        self.assertContains(
+            response,
+            reverse('delete_comment', args=[self.forum.id, comment.id]),
+        )
+        self.assertContains(response, 'Delete')
+
+    def test_comment_author_can_delete_comment(self):
+        comment = Comment.objects.create(
+            text='Comment to delete',
+            user=self.user,
+            forum=self.forum,
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse('delete_comment', args=[self.forum.id, comment.id])
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('forum_detail', args=[self.forum.id]),
+        )
+        self.assertFalse(Comment.objects.filter(pk=comment.id).exists())
+
+    def test_other_user_cannot_delete_comment(self):
+        comment = Comment.objects.create(
+            text='Protected comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        other_user = get_user_model().objects.create_user(
+            username='another-user',
+            password='test-password',
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.post(
+            reverse('delete_comment', args=[self.forum.id, comment.id])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Comment.objects.filter(pk=comment.id).exists())
+
+    def test_anonymous_user_cannot_delete_comment(self):
+        comment = Comment.objects.create(
+            text='Protected comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        url = reverse('delete_comment', args=[self.forum.id, comment.id])
+
+        response = self.client.post(url)
+
+        self.assertRedirects(
+            response,
+            f'{reverse("login")}?next={url}',
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(Comment.objects.filter(pk=comment.id).exists())
+
+    def test_delete_comment_rejects_get_requests(self):
+        comment = Comment.objects.create(
+            text='Protected comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse('delete_comment', args=[self.forum.id, comment.id])
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(Comment.objects.filter(pk=comment.id).exists())

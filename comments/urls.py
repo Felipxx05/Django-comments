@@ -14,4 +14,5 @@ urlpatterns = [
     path('forums/<int:subtopic_id>/update/<int:forum_id>/', views.update_forum, name='update_forum'),
     path('forums/<int:subtopic_id>/delete/<int:forum_id>/', views.delete_forum, name='delete_forum'),
     path('forum/<int:forum_id>/comments/<int:comment_id>/edit/', views.update_comment, name='update_comment'),
+    path('forum/<int:forum_id>/comments/<int:comment_id>/delete/', views.delete_comment, name='delete_comment'),
 ]

@@ -149,3 +149,16 @@ def update_comment(request, forum_id, comment_id):
         'editing_comment': comment,
         'edit_form': edit_form,
     })
+
+@login_required(login_url='login')
+@require_POST
+def delete_comment(request, forum_id, comment_id):
+    comment = get_object_or_404(
+        Comment,
+        pk=comment_id,
+        forum_id=forum_id,
+        user=request.user,
+    )
+    forum = comment.forum
+    comment.delete()
+    return redirect('forum_detail', forum_id=forum.id)
