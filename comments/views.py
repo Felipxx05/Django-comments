@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import login, logout, authenticate
 from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from .models import Comment, Category, SubCategory, Forum
 from .forms import ForumForm, CommentForm
 
@@ -90,7 +91,7 @@ def forum_detail(request, forum_id):
         form = CommentForm()
     return render(request, 'forum_detail.html', {'forum': forum, 'form': form})
 
-@login_required
+@login_required(login_url='login')
 def update_forum(request, subtopic_id, forum_id):
     forum = get_object_or_404(
         Forum,
@@ -107,5 +108,18 @@ def update_forum(request, subtopic_id, forum_id):
             return redirect('forum_detail', forum_id=forum.id)
     else:
         form = ForumForm(instance=forum)
-        return render(request, 'update_forum.html', {'form': form, 'forum': forum})
+    return render(request, 'update_forum.html', {'form': form, 'forum': forum})
+
+@login_required(login_url='login')
+@require_POST
+def delete_forum(request, subtopic_id, forum_id):
+    forum = get_object_or_404(
+        Forum,
+        pk=forum_id,
+        subcategory_id=subtopic_id,
+        user=request.user,
+    )
+    subtopic_id = forum.subcategory_id
+    forum.delete()
+    return redirect('forums', subtopic_id=subtopic_id)
             

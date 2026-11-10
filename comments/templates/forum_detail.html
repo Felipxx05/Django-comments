@@ -16,6 +16,12 @@
         Edit Forum
     </button>
 </form>
+<form action="{% url 'delete_forum' subtopic_id=forum.subcategory.id forum_id=forum.id %}" method="POST">
+    {% csrf_token %}
+    <button>
+        Delete Forum
+    </button>
+</form>
 {% endif %}
 <hr>
 <h3>Comments</h3>

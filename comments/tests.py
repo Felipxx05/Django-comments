@@ -136,7 +136,66 @@ class ForumDetailTests(TestCase):
 
         response = self.client.get(url)
 
-        self.assertRedirects(response, f'{reverse("login")}?next={url}')
+        self.assertRedirects(
+            response,
+            f'{reverse("login")}?next={url}',
+            fetch_redirect_response=False,
+        )
+
+    def test_forum_creator_can_delete_forum(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse(
+            'delete_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        ))
+
+        self.assertRedirects(
+            response,
+            reverse('forums', args=[self.forum.subcategory_id]),
+        )
+        self.assertFalse(Forum.objects.filter(pk=self.forum.id).exists())
+
+    def test_other_user_cannot_delete_forum(self):
+        other_user = get_user_model().objects.create_user(
+            username='another-user',
+            password='test-password',
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.post(reverse(
+            'delete_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        ))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Forum.objects.filter(pk=self.forum.id).exists())
+
+    def test_anonymous_user_is_redirected_from_delete_page(self):
+        url = reverse(
+            'delete_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        )
+
+        response = self.client.post(url)
+
+        self.assertRedirects(
+            response,
+            f'{reverse("login")}?next={url}',
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(Forum.objects.filter(pk=self.forum.id).exists())
+
+    def test_delete_forum_rejects_get_requests(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse(
+            'delete_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        ))
+
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(Forum.objects.filter(pk=self.forum.id).exists())
 
     def test_comment_submission_saves_user_and_forum(self):
         self.client.force_login(self.user)
