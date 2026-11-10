@@ -82,6 +82,62 @@ class ForumDetailTests(TestCase):
         self.assertContains(response, '@commenter')
         self.assertContains(response, 'name="text"')
 
+    def test_forum_creator_sees_edit_button(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('forum_detail', args=[self.forum.id]))
+
+        self.assertContains(response, reverse(
+            'update_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        ))
+        self.assertContains(response, 'Edit Forum')
+
+    def test_other_authenticated_user_does_not_see_edit_button(self):
+        other_user = get_user_model().objects.create_user(
+            username='another-user',
+            password='test-password',
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.get(reverse('forum_detail', args=[self.forum.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Edit Forum')
+
+    def test_anonymous_user_does_not_see_edit_button(self):
+        response = self.client.get(reverse('forum_detail', args=[self.forum.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Edit Forum')
+
+    def test_only_forum_creator_can_open_edit_page(self):
+        other_user = get_user_model().objects.create_user(
+            username='another-user',
+            password='test-password',
+        )
+        url = reverse(
+            'update_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.client.force_login(other_user)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_anonymous_user_is_redirected_from_edit_page(self):
+        url = reverse(
+            'update_forum',
+            args=[self.forum.subcategory_id, self.forum.id],
+        )
+
+        response = self.client.get(url)
+
+        self.assertRedirects(response, f'{reverse("login")}?next={url}')
+
     def test_comment_submission_saves_user_and_forum(self):
         self.client.force_login(self.user)
 

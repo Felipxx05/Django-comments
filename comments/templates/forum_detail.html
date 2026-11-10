@@ -6,8 +6,17 @@
 {% else %}
 <p>Unknown author</p>
 {% endif %}
+{% if forum.is_edited %}<p><em>Edited</em></p>{% endif %}
 <h1>{{ forum.name }}</h1>
 <p>{{ forum.description }}</p>
+</form>
+{% if user.is_authenticated and user == forum.user %}
+<form action="{% url 'update_forum' subtopic_id=forum.subcategory.id forum_id=forum.id %}" method="GET">
+    <button>
+        Edit Forum
+    </button>
+</form>
+{% endif %}
 <hr>
 <h3>Comments</h3>
 
@@ -18,7 +27,6 @@
     <button>
         Comment
     </button>
-</form>
 {% else %}
 <p>You must be logged in to comment.</p>
 <a href="{% url 'login' %}">Login</a>
@@ -28,7 +36,7 @@
 {% for comment in forum.comments.all %}
     <li>@{{ comment.user.username }}: {{ comment.text }}</li>
 {% empty %}
-    <li>Be the first to comment.</li>
+    <p>Be the first to comment.</p>
 {% endfor %}
 </ul>
 

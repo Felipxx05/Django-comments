@@ -89,3 +89,23 @@ def forum_detail(request, forum_id):
     else:
         form = CommentForm()
     return render(request, 'forum_detail.html', {'forum': forum, 'form': form})
+
+@login_required
+def update_forum(request, subtopic_id, forum_id):
+    forum = get_object_or_404(
+        Forum,
+        pk=forum_id,
+        subcategory_id=subtopic_id,
+        user=request.user,
+    )
+    if request.method == 'POST':
+        form = ForumForm(request.POST, instance=forum)
+        if form.is_valid():
+            forum_updated = form.save(commit=False)
+            forum_updated.is_edited = True
+            forum_updated.save()
+            return redirect('forum_detail', forum_id=forum.id)
+    else:
+        form = ForumForm(instance=forum)
+        return render(request, 'update_forum.html', {'form': form, 'forum': forum})
+            
