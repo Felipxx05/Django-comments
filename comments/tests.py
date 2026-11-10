@@ -52,14 +52,17 @@ class TopicsTests(TestCase):
             name='First subtopic',
             parent=first_topic,
         )
-        SubCategory.objects.create(name='Second subtopic', parent=second_topic)
+        second_subtopic = SubCategory.objects.create(
+            name='Second subtopic',
+            parent=second_topic,
+        )
 
         response = self.client.get(reverse('topics'))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, first_subtopic.name)
-        self.assertContains(response, f'href="{reverse("comments", args=[first_topic.id])}"')
-        self.assertContains(response, f'href="{reverse("comments", args=[second_topic.id])}"')
+        self.assertContains(response, f'href="{reverse("forums", args=[first_subtopic.id])}"')
+        self.assertContains(response, f'href="{reverse("forums", args=[second_subtopic.id])}"')
         first_topic_html = response.content.decode().split('<h2>First topic</h2>')[1].split('</ul>')[0]
         self.assertIn(first_subtopic.name, first_topic_html)
         self.assertNotIn('Second subtopic', first_topic_html)
