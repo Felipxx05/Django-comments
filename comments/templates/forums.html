@@ -2,6 +2,7 @@
 
 {% block content %}
 <h1>Forums</h1>
+{% if subtopic %}<h3>({{ subtopic.name }})</h3>{% endif %}
 
 <a href="{% url 'create_forum' subtopic.id %}">Create forum</a>
 

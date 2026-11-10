@@ -5,6 +5,7 @@ from django.contrib.auth import login, logout, authenticate
 from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 from .models import Comment, Category, SubCategory, Forum
 from .forms import ForumForm, CommentForm
 
@@ -122,4 +123,29 @@ def delete_forum(request, subtopic_id, forum_id):
     subtopic_id = forum.subcategory_id
     forum.delete()
     return redirect('forums', subtopic_id=subtopic_id)
-            
+
+@login_required(login_url='login')
+@require_http_methods(["GET", "POST"])
+def update_comment(request, forum_id, comment_id):
+    comment = get_object_or_404(
+        Comment,
+        pk=comment_id,
+        forum_id=forum_id,
+        user=request.user,
+    )
+    forum = comment.forum
+    if request.method == 'POST':
+        edit_form = CommentForm(request.POST, instance=comment)
+        if edit_form.is_valid():
+            comment_updated = edit_form.save(commit=False)
+            comment_updated.is_edited = True
+            comment_updated.save()
+            return redirect('forum_detail', forum_id=forum.id)
+    else:
+        edit_form = CommentForm(instance=comment)
+    return render(request, 'forum_detail.html', {
+        'forum': forum,
+        'form': CommentForm(),
+        'editing_comment': comment,
+        'edit_form': edit_form,
+    })

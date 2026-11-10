@@ -210,3 +210,63 @@ class ForumDetailTests(TestCase):
         self.assertEqual(comment.user, self.user)
         self.assertEqual(comment.forum, self.forum)
         self.assertRedirects(response, reverse('forum_detail', args=[self.forum.id]))
+
+    def test_comment_edit_form_appears_in_forum_detail(self):
+        comment = Comment.objects.create(
+            text='Original comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse('update_comment', args=[self.forum.id, comment.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'forum_detail.html')
+        self.assertContains(response, '<textarea')
+        self.assertContains(response, 'Original comment')
+        self.assertContains(response, 'Save comment')
+
+    def test_comment_author_can_update_comment_inline(self):
+        comment = Comment.objects.create(
+            text='Original comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse('update_comment', args=[self.forum.id, comment.id]),
+            {'text': 'Updated comment'},
+        )
+
+        comment.refresh_from_db()
+        self.assertEqual(comment.text, 'Updated comment')
+        self.assertTrue(comment.is_edited)
+        self.assertRedirects(
+            response,
+            reverse('forum_detail', args=[self.forum.id]),
+        )
+
+    def test_other_user_cannot_edit_comment_inline(self):
+        comment = Comment.objects.create(
+            text='Original comment',
+            user=self.user,
+            forum=self.forum,
+        )
+        other_user = get_user_model().objects.create_user(
+            username='another-user',
+            password='test-password',
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.post(
+            reverse('update_comment', args=[self.forum.id, comment.id]),
+            {'text': 'Changed by another user'},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        comment.refresh_from_db()
+        self.assertEqual(comment.text, 'Original comment')
