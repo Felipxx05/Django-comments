@@ -12,6 +12,38 @@ class SigninTests(TestCase):
         self.assertTemplateUsed(response, 'login.html')
 
 
+class HomeTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name='Topic')
+        self.subtopic = SubCategory.objects.create(name='Subtopic', parent=category)
+
+    def test_homepage_shows_the_five_most_recent_forums(self):
+        forums = [
+            Forum.objects.create(
+                name=f'Forum {number}',
+                description='A forum description',
+                subcategory=self.subtopic,
+            )
+            for number in range(6)
+        ]
+
+        response = self.client.get(reverse('index'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Recent Forums')
+        self.assertContains(response, forums[-1].name)
+        self.assertNotContains(response, forums[0].name)
+        self.assertLess(
+            response.content.decode().index(forums[-1].name),
+            response.content.decode().index(forums[-2].name),
+        )
+
+    def test_homepage_shows_an_empty_state_when_there_are_no_forums(self):
+        response = self.client.get(reverse('index'))
+
+        self.assertContains(response, 'No forums have been published yet.')
+
+
 class TopicsTests(TestCase):
     def test_topics_only_show_their_own_subtopics(self):
         first_topic = Category.objects.create(name='First topic')
@@ -31,6 +63,23 @@ class TopicsTests(TestCase):
         first_topic_html = response.content.decode().split('<h2>First topic</h2>')[1].split('</ul>')[0]
         self.assertIn(first_subtopic.name, first_topic_html)
         self.assertNotIn('Second subtopic', first_topic_html)
+
+
+class ForumsListTests(TestCase):
+    def test_forum_list_shows_relative_publication_time(self):
+        category = Category.objects.create(name='Forum topic')
+        subtopic = SubCategory.objects.create(name='Forum subtopic', parent=category)
+        Forum.objects.create(
+            name='Recent discussion',
+            description='A forum description',
+            subcategory=subtopic,
+        )
+
+        response = self.client.get(reverse('forums', args=[subtopic.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Posted ')
+        self.assertContains(response, ' ago')
 
 
 class CreateForumTests(TestCase):
@@ -110,6 +159,18 @@ class ForumDetailTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'Edit Forum')
+
+    def test_forum_and_comments_show_relative_publication_times(self):
+        Comment.objects.create(
+            text='A recent comment',
+            user=self.user,
+            forum=self.forum,
+        )
+
+        response = self.client.get(reverse('forum_detail', args=[self.forum.id]))
+
+        self.assertContains(response, 'Posted ')
+        self.assertContains(response, ' ago', count=2)
 
     def test_only_forum_creator_can_open_edit_page(self):
         other_user = get_user_model().objects.create_user(

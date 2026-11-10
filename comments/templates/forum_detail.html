@@ -6,6 +6,7 @@
 {% else %}
 <p>Unknown author</p>
 {% endif %}
+<p>Posted {{ forum.created_at|timesince }} ago</p>
 {% if forum.is_edited %}<p><em>Edited</em></p>{% endif %}
 <h1>{{ forum.name }}</h1>
 <p>{{ forum.description }}</p>
@@ -42,6 +43,7 @@
 {% for comment in forum.comments.all %}
     <li id="comment-{{ comment.id }}">
         @{{ comment.user.username }}:
+        <small>Posted {{ comment.created_at|timesince }} ago</small>
         {% if editing_comment.id == comment.id %}
         <form action="{% url 'update_comment' forum_id=forum.id comment_id=comment.id %}" method="POST">
             {% csrf_token %}

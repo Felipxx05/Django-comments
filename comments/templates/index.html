@@ -1,5 +1,26 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Home</h1>
+<h1>Welcome to Dj-Comments</h1>
+
+<p>Explore topics, discover community forums, and join conversations. Browse and read freely, or sign in to create a forum and share your thoughts.</p>
+
+<a href="{% url 'topics' %}">Explore Topics</a>
+<hr>
+
+<h2>Recent Forums</h2>
+{% for forum in recent_forums %}
+    <article>
+        <h3><a href="{% url 'forum_detail' forum.id %}">{{ forum.name }}</a></h3>
+        <p>
+            In <a href="{% url 'forums' forum.subcategory.id %}">{{ forum.subcategory.name }}</a>
+            {% if forum.user %}by @{{ forum.user.username }}{% endif %}
+            &middot; {{ forum.created_at|timesince }} ago
+        </p>
+        <p>{{ forum.description|truncatechars:120 }}</p>
+    </article>
+{% empty %}
+    <p>No forums have been published yet.</p>
+{% endfor %}
+
 {% endblock %}

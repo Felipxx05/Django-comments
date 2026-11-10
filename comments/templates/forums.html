@@ -14,6 +14,7 @@
         <p>
             {{ forum.description|slice:":40" }}{% if forum.description|length > 40 %}...{% endif %}
         </p>
+        <small>Posted {{ forum.created_at|timesince }} ago</small>
     </li>
     {% empty %}
     <p>No forums available.</p>

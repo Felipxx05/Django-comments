@@ -12,7 +12,11 @@ from django.contrib import messages
 
 # Create your views here.
 def index(request):
-    return render(request, 'index.html')
+    recent_forums = Forum.objects.select_related(
+        'subcategory',
+        'user',
+    ).order_by('-created_at')[:5]
+    return render(request, 'index.html', {'recent_forums': recent_forums})
 
 def signup(request):
     context = {'form':UserCreationForm}
