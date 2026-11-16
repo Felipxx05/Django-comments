@@ -8,7 +8,7 @@
 {% endif %}
 <p>Posted {{ forum.created_at|timesince }} ago</p>
 {% if forum.is_edited %}<p><em>Edited</em></p>{% endif %}
-<h1>{{ forum.name }}</h1>
+<h1>{{ forum.title }}</h1>
 <p>{{ forum.description }}</p>
 {% if user.is_authenticated and user == forum.user %}
 <form action="{% url 'update_forum' subtopic_id=forum.subcategory.id forum_id=forum.id %}" method="GET">
@@ -23,7 +23,7 @@
     </button>
 </form>
 {% endif %}
-<hr>
+<hr class="forum-comments-divider">
 <h3>Comments</h3>
 
 {% if user.is_authenticated %}
@@ -38,7 +38,7 @@
 <p>You must be logged in to comment.</p>
 <a href="{% url 'login' %}">Login</a>
 {% endif %}
-
+<hr>
 <ul>
 {% for comment in forum.comments.all %}
     <li id="comment-{{ comment.id }}">
@@ -55,11 +55,13 @@
         {{ comment.text }}
         {% if comment.is_edited %}<em>Edited</em>{% endif %}
         {% if user.is_authenticated and user == comment.user %}
-        <a href="{% url 'update_comment' forum_id=forum.id comment_id=comment.id %}#comment-{{ comment.id }}">Edit</a>
-        <form action="{% url 'delete_comment' forum_id=forum.id comment_id=comment.id %}" method="POST">
-            {% csrf_token %}
-            <button type="submit">Delete</button>
-        </form>
+        <div class="comment-actions">
+            <a role="button" href="{% url 'update_comment' forum_id=forum.id comment_id=comment.id %}#comment-{{ comment.id }}">Edit</a>
+            <form action="{% url 'delete_comment' forum_id=forum.id comment_id=comment.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">Delete</button>
+            </form>
+        </div>
         {% endif %}
         {% endif %}
     </li>
