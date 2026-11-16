@@ -12,7 +12,7 @@
 <div class="forum-list">
 {% for forum in recent_forums %}
     <a class="forum-card" href="{% url 'forum_detail' forum.id %}">
-        <h3>{{ forum.name }}</h3>
+        <h3>{{ forum.title }}</h3>
         <p class="forum-meta">
             In {{ forum.subcategory.name }}
             {% if forum.user %}&middot; by @{{ forum.user.username }}{% endif %}

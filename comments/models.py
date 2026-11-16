@@ -27,7 +27,7 @@ class Forum(models.Model):
     )
     subcategory = models.ForeignKey(SubCategory, on_delete=models.CASCADE, related_name='forums')
     def __str__(self):
-        return self.name
+        return self.title
 
 class Comment(models.Model):
     text = models.TextField(max_length=1000)

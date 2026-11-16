@@ -20,7 +20,7 @@ class HomeTests(TestCase):
     def test_homepage_shows_the_five_most_recent_forums(self):
         forums = [
             Forum.objects.create(
-                name=f'Forum {number}',
+                title=f'Forum {number}',
                 description='A forum description',
                 subcategory=self.subtopic,
             )
@@ -31,11 +31,11 @@ class HomeTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Recent Forums')
-        self.assertContains(response, forums[-1].name)
-        self.assertNotContains(response, forums[0].name)
+        self.assertContains(response, forums[-1].title)
+        self.assertNotContains(response, forums[0].title)
         self.assertLess(
-            response.content.decode().index(forums[-1].name),
-            response.content.decode().index(forums[-2].name),
+            response.content.decode().index(forums[-1].title),
+            response.content.decode().index(forums[-2].title),
         )
 
     def test_homepage_shows_an_empty_state_when_there_are_no_forums(self):
@@ -73,7 +73,7 @@ class ForumsListTests(TestCase):
         category = Category.objects.create(name='Forum topic')
         subtopic = SubCategory.objects.create(name='Forum subtopic', parent=category)
         Forum.objects.create(
-            name='Recent discussion',
+            title='Recent discussion',
             description='A forum description',
             subcategory=subtopic,
         )
@@ -81,7 +81,7 @@ class ForumsListTests(TestCase):
         response = self.client.get(reverse('forums', args=[subtopic.id]))
 
         self.assertEqual(response.status_code, 200)
-        forum = Forum.objects.get(name='Recent discussion')
+        forum = Forum.objects.get(title='Recent discussion')
         self.assertContains(
             response,
             f'<a class="forum-card" href="{reverse("forum_detail", args=[forum.id])}">',
@@ -103,10 +103,10 @@ class CreateForumTests(TestCase):
     def test_create_forum_associates_it_with_the_subtopic(self):
         response = self.client.post(
             reverse('create_forum', args=[self.subtopic.id]),
-            {'name': 'Discussion', 'description': 'A forum description'},
+            {'title': 'Discussion', 'description': 'A forum description'},
         )
 
-        forum = Forum.objects.get(name='Discussion')
+        forum = Forum.objects.get(title='Discussion')
         self.assertEqual(forum.subcategory, self.subtopic)
         self.assertEqual(forum.user, self.user)
         self.assertRedirects(
@@ -124,11 +124,14 @@ class ForumDetailTests(TestCase):
         topic = Category.objects.create(name='Comment topic')
         subtopic = SubCategory.objects.create(name='Comment subtopic', parent=topic)
         self.forum = Forum.objects.create(
-            name='Discussion',
+            title='Discussion',
             description='A forum description',
             subcategory=subtopic,
             user=self.user,
         )
+
+    def test_forum_string_representation_uses_title(self):
+        self.assertEqual(str(self.forum), 'Discussion')
 
     def test_authenticated_user_sees_comment_form(self):
         self.client.force_login(self.user)
