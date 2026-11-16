@@ -4,7 +4,7 @@ from .models import Forum, Comment
 class ForumForm(ModelForm):
     class Meta:
         model = Forum
-        fields = ['name', 'description']
+        fields = ['title', 'description']
 
 class CommentForm(ModelForm):
     class Meta:

@@ -14,7 +14,7 @@ class SubCategory(models.Model):
         return self.name + ' - ' + self.parent.name
 
 class Forum(models.Model):
-    name = models.CharField(max_length=100)
+    title = models.CharField(max_length=100)
     description = models.TextField(max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
     is_edited = models.BooleanField(default=False)
