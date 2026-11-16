@@ -81,6 +81,11 @@ class ForumsListTests(TestCase):
         response = self.client.get(reverse('forums', args=[subtopic.id]))
 
         self.assertEqual(response.status_code, 200)
+        forum = Forum.objects.get(name='Recent discussion')
+        self.assertContains(
+            response,
+            f'<a class="forum-card" href="{reverse("forum_detail", args=[forum.id])}">',
+        )
         self.assertContains(response, 'Posted ')
         self.assertContains(response, ' ago')
 

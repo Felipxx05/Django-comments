@@ -9,18 +9,20 @@
 <hr>
 
 <h2>Recent Forums</h2>
+<div class="forum-list">
 {% for forum in recent_forums %}
-    <article>
-        <h3><a href="{% url 'forum_detail' forum.id %}">{{ forum.name }}</a></h3>
-        <p>
-            In <a href="{% url 'forums' forum.subcategory.id %}">{{ forum.subcategory.name }}</a>
-            {% if forum.user %}by @{{ forum.user.username }}{% endif %}
-            &middot; {{ forum.created_at|timesince }} ago
+    <a class="forum-card" href="{% url 'forum_detail' forum.id %}">
+        <h3>{{ forum.name }}</h3>
+        <p class="forum-meta">
+            In {{ forum.subcategory.name }}
+            {% if forum.user %}&middot; by @{{ forum.user.username }}{% endif %}
+            &middot; Posted {{ forum.created_at|timesince }} ago
         </p>
         <p>{{ forum.description|truncatechars:120 }}</p>
-    </article>
+    </a>
 {% empty %}
     <p>No forums have been published yet.</p>
 {% endfor %}
+</div>
 
 {% endblock %}

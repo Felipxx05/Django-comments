@@ -6,18 +6,20 @@
 
 <a href="{% url 'create_forum' subtopic.id %}">Create forum</a>
 
-<ul>
+<div class="forum-list">
     {% for forum in subtopic.forums.all %}
-    <li>
-        <p>@{{ forum.user.username }}</p>
-        <a href="{% url 'forum_detail' forum.id %}">{{ forum.name }}</a>
+    <a class="forum-card" href="{% url 'forum_detail' forum.id %}">
+        <h2>{{ forum.name }}</h2>
+        <p class="forum-meta">
+            {% if forum.user %}@{{ forum.user.username }}{% else %}Unknown author{% endif %}
+            &middot; Posted {{ forum.created_at|timesince }} ago
+        </p>
         <p>
             {{ forum.description|slice:":40" }}{% if forum.description|length > 40 %}...{% endif %}
         </p>
-        <small>Posted {{ forum.created_at|timesince }} ago</small>
-    </li>
+    </a>
     {% empty %}
     <p>No forums available.</p>
     {% endfor %}
-</ul>
+</div>
 {% endblock %}
